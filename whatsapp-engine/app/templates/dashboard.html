@@ -1,0 +1,886 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Media House · WhatsApp Engine</title>
+<style>
+:root{
+  --bg:#0b141a; --panel:#111b21; --panel2:#182229; --line:#22343c;
+  --text:#e9edef; --muted:#8696a0; --green:#25d366; --green-dk:#1da851;
+  --amber:#f0b232; --red:#f15c6d; --blue:#53bdeb;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--line);
+  background:var(--panel2);color:var(--text);padding:7px 13px;transition:.15s}
+button:hover:not(:disabled){background:#22343c}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.primary{background:var(--green);border-color:var(--green);color:#07230f;font-weight:600}
+button.primary:hover:not(:disabled){background:var(--green-dk)}
+button.danger{background:transparent;border-color:var(--red);color:var(--red)}
+button.ghost{background:transparent}
+input,select,textarea{font:inherit;background:#202c33;color:var(--text);
+  border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%}
+textarea{resize:vertical;min-height:74px;line-height:1.45}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--green);outline-offset:-1px}
+.wrap{max-width:1180px;margin:0 auto;padding:20px}
+.row{display:flex;gap:10px;align-items:center}
+.grow{flex:1}
+.muted{color:var(--muted)}
+.small{font-size:12px}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.hidden{display:none!important}
+
+/* header */
+header{background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.hbar{max-width:1180px;margin:0 auto;padding:12px 20px;display:flex;gap:14px;
+  align-items:center;flex-wrap:wrap}
+.brand{font-weight:700;letter-spacing:.2px}
+.brand span{color:var(--green)}
+.mode{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.mode button{border:0;border-radius:0;background:transparent;padding:6px 14px;font-size:12px;
+  font-weight:700;letter-spacing:.4px;color:var(--muted)}
+.mode button.on-dry{background:#2a2f33;color:#cfd8dc}
+.mode button.on-live{background:var(--red);color:#fff}
+.pill{font-size:11px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);
+  color:var(--muted);white-space:nowrap}
+.pill.ok{border-color:#2f5d43;color:var(--green);background:#122a1c}
+.pill.warn{border-color:#5d4a2f;color:var(--amber);background:#2a2214}
+.pill.bad{border-color:#5d3038;color:var(--red);background:#2a1418}
+
+/* cards */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;
+  padding:16px;margin-bottom:16px}
+.card h2{margin:0 0 4px;font-size:15px}
+.card .sub{color:var(--muted);font-size:12.5px;margin-bottom:14px}
+.grid{display:grid;gap:14px}
+.g3{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+
+/* warm-up */
+.bar{height:8px;background:#202c33;border-radius:99px;overflow:hidden;margin:8px 0 6px}
+.bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--green-dk),var(--green));
+  width:0;transition:width .4s}
+.stat{font-size:22px;font-weight:700}
+.stat sub{font-size:12px;font-weight:400;color:var(--muted);vertical-align:baseline}
+
+/* tabs */
+.tabs{display:flex;gap:6px;border-bottom:1px solid var(--line);margin-bottom:16px}
+.tabs button{background:transparent;border:0;border-bottom:2px solid transparent;
+  border-radius:0;color:var(--muted);padding:10px 4px;margin-right:14px;font-weight:600}
+.tabs button.active{color:var(--text);border-bottom-color:var(--green)}
+
+/* table */
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:11px;letter-spacing:.6px;text-transform:uppercase;
+  color:var(--muted);padding:8px;border-bottom:1px solid var(--line);font-weight:600}
+td{padding:10px 8px;border-bottom:1px solid #1b262c;vertical-align:top}
+tr:last-child td{border-bottom:0}
+.badge{font-size:10.5px;padding:2px 7px;border-radius:99px;border:1px solid var(--line);
+  color:var(--muted);white-space:nowrap;display:inline-block}
+.badge.hot{border-color:#7a1f24;background:#2a1214;color:#ff8f9c}
+.badge.out{border-color:#3c3c3c;background:#1e1e1e;color:#9aa0a6}
+.badge.sent{border-color:#2f5d43;background:#122a1c;color:var(--green)}
+.badge.queued{border-color:#5d4a2f;background:#2a2214;color:var(--amber)}
+.badge.new{border-color:#2c4a5d;background:#14202a;color:var(--blue)}
+
+/* chat */
+.chat{display:grid;grid-template-columns:300px 1fr;gap:14px;min-height:460px}
+.threads{border:1px solid var(--line);border-radius:10px;overflow:auto;max-height:620px}
+.thread{padding:11px 13px;border-bottom:1px solid #1b262c;cursor:pointer}
+.thread:hover{background:var(--panel2)}
+.thread.active{background:#1f2c33;box-shadow:inset 3px 0 0 var(--green)}
+.thread .t1{display:flex;justify-content:space-between;gap:8px;font-weight:600}
+.thread .t2{color:var(--muted);font-size:12px;overflow:hidden;text-overflow:ellipsis;
+  white-space:nowrap}
+.conv{border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column;
+  max-height:620px;background:#0d1418}
+.conv-head{padding:11px 14px;border-bottom:1px solid var(--line);display:flex;
+  justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.msgs{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:8px}
+.bub{max-width:72%;padding:8px 11px;border-radius:10px;white-space:pre-wrap;
+  word-break:break-word;font-size:13.5px}
+.bub.out{align-self:flex-end;background:#005c4b;border-bottom-right-radius:3px}
+.bub.in{align-self:flex-start;background:#202c33;border-bottom-left-radius:3px}
+.bub .meta{display:block;font-size:10.5px;color:#a7b3b9;margin-top:5px;text-align:right}
+.composer{border-top:1px solid var(--line);padding:10px;display:flex;gap:8px}
+.composer textarea{min-height:42px;max-height:120px}
+
+/* toast */
+#toasts{position:fixed;right:18px;bottom:18px;display:flex;flex-direction:column;
+  gap:8px;z-index:100}
+.toast{background:#1f2c33;border:1px solid var(--line);border-left:3px solid var(--green);
+  padding:10px 14px;border-radius:8px;font-size:13px;max-width:340px;
+  animation:in .18s ease-out}
+.toast.err{border-left-color:var(--red)}
+@keyframes in{from{transform:translateY(6px);opacity:0}to{transform:none;opacity:1}}
+.spin{display:inline-block;width:12px;height:12px;border:2px solid #ffffff44;
+  border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media(max-width:760px){
+  .chat{grid-template-columns:1fr}
+  .threads{max-height:220px}
+}
+</style>
+</head>
+<body>
+
+<div id="gate" class="wrap" style="max-width:440px;padding-top:12vh">
+  <div class="card">
+    <h2>Operator access</h2>
+    <p class="sub">Paste the <code class="mono">API_TOKEN</code> from your <code class="mono">.env</code>.
+      It is stored in this browser only.</p>
+    <form id="gateForm" class="grid">
+      <input id="gateToken" type="password" placeholder="API token" autocomplete="current-password" required>
+      <button class="primary" type="submit">Unlock</button>
+    </form>
+    <p class="small muted" style="margin:12px 0 0">
+      Generate one with:<br>
+      <span class="mono small">python -c "import secrets;print(secrets.token_urlsafe(32))"</span>
+    </p>
+  </div>
+</div>
+
+<div id="app" class="hidden">
+  <header>
+    <div class="hbar">
+      <div class="brand">Media&nbsp;House <span>·</span> WhatsApp Engine</div>
+      <div class="mode" id="modeSwitch" title="Dry run never sends anything">
+        <button data-mode="dry_run" id="btnDry">DRY RUN</button>
+        <button data-mode="live" id="btnLive">LIVE</button>
+      </div>
+      <span class="pill" id="pillHours">—</span>
+      <span class="pill" id="pillTransport">—</span>
+      <div class="grow"></div>
+      <span class="small muted" id="clock">—</span>
+      <button class="ghost small" id="btnLock">Lock</button>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <div class="grid g3" style="margin-bottom:16px">
+      <div class="card" style="margin:0">
+        <h2>Warm-up</h2>
+        <div class="sub" id="warmupDay">—</div>
+        <div class="stat"><span id="warmupUsed">0</span><sub id="warmupCap"> / 0 today</sub></div>
+        <div class="bar"><i id="warmupBar"></i></div>
+        <div class="small muted" id="warmupNote">—</div>
+      </div>
+      <div class="card" style="margin:0">
+        <h2>Next send</h2>
+        <div class="sub">Randomised pacing keeps the number healthy</div>
+        <div class="stat" id="nextSend">—</div>
+        <div class="small muted" id="pacingNote">—</div>
+      </div>
+      <div class="card" style="margin:0">
+        <h2>Window</h2>
+        <div class="sub" id="hoursNote">—</div>
+        <div class="stat" id="localTime">—</div>
+        <div class="small muted" id="nextOpen">—</div>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button data-tab="leads" class="active">Leads &amp; drafts</button>
+      <button data-tab="inbox">Inbox</button>
+      <button data-tab="settings">Settings</button>
+    </div>
+
+    <!-- LEADS -->
+    <section id="tab-leads">
+      <div class="card">
+        <h2>Add leads</h2>
+        <div class="sub">Numbers are normalised to +91 and deduped. Medical practices are excluded automatically.</div>
+        <div class="grid g3">
+          <div>
+            <label class="small muted">Upload CSV</label>
+            <input type="file" id="csvFile" accept=".csv,text/csv">
+            <div class="row" style="margin-top:8px">
+              <button class="primary" id="btnUpload">Import CSV</button>
+              <button class="ghost" id="btnSample">Download template</button>
+            </div>
+            <div class="small muted" style="margin-top:8px">
+              Columns: phone, business_name, city, category, website, observation, preview_url, language
+            </div>
+          </div>
+          <div>
+            <label class="small muted">Add one manually</label>
+            <form id="manualForm" class="grid" style="gap:8px">
+              <input id="mPhone" placeholder="WhatsApp number" required>
+              <input id="mBusiness" placeholder="Business name">
+              <input id="mCity" placeholder="City">
+              <input id="mObs" placeholder="One real observation (optional)">
+              <select id="mLang">
+                <option value="hinglish">Hinglish</option>
+                <option value="marathi">Marathi</option>
+                <option value="english">Indian English</option>
+              </select>
+              <button class="primary" type="submit">Add &amp; draft</button>
+            </form>
+          </div>
+          <div>
+            <label class="small muted">Bulk actions</label>
+            <div class="grid" style="gap:8px;margin-top:0">
+              <button id="btnDraftAll">Draft all new leads</button>
+              <button id="btnDrain">Send queue now</button>
+              <div class="small muted">Auto-send when approved:
+                <label class="row" style="gap:6px;margin-top:6px">
+                  <input type="checkbox" id="autoSend" style="width:auto">
+                  <span class="small">Auto-send approved messages</span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row" style="margin-bottom:10px">
+          <h2 class="grow" style="margin:0">Pipeline</h2>
+          <select id="statusFilter" style="width:auto">
+            <option value="">All statuses</option>
+            <option value="new">New</option>
+            <option value="drafted">Drafted</option>
+            <option value="queued">Queued</option>
+            <option value="sent">Sent</option>
+            <option value="replied">Replied</option>
+            <option value="hot">Hot lead</option>
+            <option value="not_interested">Not interested</option>
+            <option value="opted_out">Opted out</option>
+            <option value="skipped">Skipped</option>
+          </select>
+        </div>
+        <div style="overflow-x:auto">
+          <table>
+            <thead><tr>
+              <th>Business</th><th>Number</th><th>Status</th><th>Latest</th><th style="text-align:right">Actions</th>
+            </tr></thead>
+            <tbody id="leadRows"><tr><td colspan="5" class="muted small">Loading…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- INBOX -->
+    <section id="tab-inbox" class="hidden">
+      <div class="chat">
+        <div class="threads" id="threads"></div>
+        <div class="conv">
+          <div class="conv-head">
+            <div>
+              <div id="convName" style="font-weight:600">Select a conversation</div>
+              <div class="small muted" id="convPhone"></div>
+            </div>
+            <div class="row" id="convBadges"></div>
+          </div>
+          <div class="msgs" id="msgs">
+            <div class="muted small">Replies arrive here from the webhook or can be logged manually.</div>
+          </div>
+          <div class="composer">
+            <textarea id="replyBox" placeholder="Log an inbound reply… (e.g. &quot;kitna charge hai?&quot;)"></textarea>
+            <button class="primary" id="btnReply" style="align-self:flex-end">Log reply</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section id="tab-settings" class="hidden">
+      <div class="card">
+        <h2>Guardrails</h2>
+        <div class="sub">These are the limits that keep the number alive. Defaults are deliberately conservative.</div>
+        <div class="grid g3" id="settingsGrid"></div>
+      </div>
+      <div class="card">
+        <h2>Connection</h2>
+        <div class="sub">Secrets are never displayed — only whether they are configured.</div>
+        <div id="secrets" class="grid" style="gap:6px"></div>
+      </div>
+      <div class="card">
+        <h2>Approval mode</h2>
+        <div class="sub">Manual mode puts every message in front of you before it is queued.</div>
+        <div class="row">
+          <select id="approvalMode" style="max-width:220px">
+            <option value="manual">Manual approve</option>
+            <option value="auto">Auto-send</option>
+          </select>
+          <button class="primary" id="btnSaveApproval">Save</button>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<div id="toasts"></div>
+
+<script>
+(() => {
+"use strict";
+
+const $ = (id) => document.getElementById(id);
+const TOKEN_KEY = "wa_engine_token";
+let token = localStorage.getItem(TOKEN_KEY) || "";
+let state = null;
+let activeLead = null;
+let activeTab = "leads";
+let pollTimer = null;
+
+/* ---------- helpers ---------- */
+function esc(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (c) => (
+    { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]
+  ));
+}
+function toast(message, isError) {
+  const el = document.createElement("div");
+  el.className = "toast" + (isError ? " err" : "");
+  el.textContent = message;
+  $("toasts").appendChild(el);
+  setTimeout(() => el.remove(), isError ? 6000 : 3500);
+}
+function timeAgo(iso) {
+  if (!iso) return "";
+  const then = new Date(iso).getTime();
+  if (Number.isNaN(then)) return "";
+  const secs = Math.max(0, Math.round((Date.now() - then) / 1000));
+  if (secs < 60) return "just now";
+  if (secs < 3600) return Math.floor(secs / 60) + "m ago";
+  if (secs < 86400) return Math.floor(secs / 3600) + "h ago";
+  return Math.floor(secs / 86400) + "d ago";
+}
+function clock(iso) {
+  if (!iso) return "";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  return d.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
+}
+
+async function api(path, options = {}) {
+  const opts = Object.assign({ method: "GET" }, options);
+  opts.headers = Object.assign(
+    { Authorization: "Bearer " + token },
+    opts.body && !(opts.body instanceof FormData) ? { "Content-Type": "application/json" } : {},
+    opts.headers || {}
+  );
+  const res = await fetch(path, opts);
+  if (res.status === 401) {
+    lock();
+    throw new Error("Session expired — unlock again");
+  }
+  const text = await res.text();
+  let data = null;
+  try { data = text ? JSON.parse(text) : null; } catch (_) { data = { raw: text }; }
+  if (!res.ok) {
+    const detail = data && data.detail ? data.detail : "Request failed (" + res.status + ")";
+    throw new Error(typeof detail === "string" ? detail : JSON.stringify(detail));
+  }
+  return data;
+}
+
+/* ---------- auth gate ---------- */
+function lock() {
+  localStorage.removeItem(TOKEN_KEY);
+  token = "";
+  if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+  $("app").classList.add("hidden");
+  $("gate").classList.remove("hidden");
+}
+function unlock(value) {
+  token = value;
+  localStorage.setItem(TOKEN_KEY, value);
+  $("gate").classList.add("hidden");
+  $("app").classList.remove("hidden");
+  boot();
+}
+
+$("gateForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const value = $("gateToken").value.trim();
+  if (!value) return;
+  const previous = token;
+  token = value;
+  try {
+    await api("/api/state");
+    unlock(value);
+    $("gateToken").value = "";
+  } catch (error) {
+    token = previous;
+    toast(error.message, true);
+  }
+});
+$("btnLock").addEventListener("click", lock);
+
+/* ---------- state rendering ---------- */
+function renderState(s) {
+  state = s;
+
+  $("btnDry").className = s.mode === "dry_run" ? "on-dry" : "";
+  $("btnLive").className = s.mode === "live" ? "on-live" : "";
+
+  const t = s.transport || {};
+  const pillT = $("pillTransport");
+  pillT.textContent = t.transport === "meta_cloud" ? "Meta Cloud API" : "Local session";
+  pillT.className = "pill " + (t.ready_for_live ? "ok" : "warn");
+  pillT.title = t.ready_for_live ? "Transport configured" : (t.problems || []).join("; ");
+
+  const h = s.hours || {};
+  const pillH = $("pillHours");
+  pillH.textContent = (h.open ? "Open " : "Closed ") + h.start + ":00–" + h.end + ":00 IST";
+  pillH.className = "pill " + (h.open ? "ok" : "warn");
+  $("hoursNote").textContent = "Sending allowed " + h.start + ":00 – " + h.end + ":00 " +
+    (h.timezone || "Asia/Kolkata");
+  $("localTime").textContent = (h.local_time || "").split(" ")[1] || "—";
+  $("clock").textContent = h.local_time || "";
+  $("nextOpen").textContent = h.open ? "Sending now" : "Opens " +
+    new Date(h.next_open).toLocaleString("en-IN", { hour: "2-digit", minute: "2-digit" });
+
+  const w = s.warmup || {};
+  $("warmupDay").textContent = "Day " + w.day + " of the ramp";
+  $("warmupUsed").textContent = w.used;
+  $("warmupCap").textContent = " / " + w.cap + " today";
+  $("warmupBar").style.width = Math.min(100, w.pct || 0) + "%";
+  $("warmupNote").textContent = w.remaining + " left today · cap grows on day " +
+    ((w.ramp_days || 7) + 1) + " and " + (2 * (w.ramp_days || 7) + 1);
+
+  const p = s.pacing || {};
+  $("nextSend").textContent = p.next_send_in > 0
+    ? Math.ceil(p.next_send_in) + "s"
+    : (s.hours.open ? "ready" : "on hold");
+  $("pacingNote").textContent = "Random " + p.min_gap + "–" + p.max_gap +
+    "s between messages, plus typing time";
+
+  $("autoSend").checked = s.approval_mode === "auto";
+  $("approvalMode").value = s.approval_mode || "manual";
+}
+
+async function refreshState() {
+  try {
+    renderState(await api("/api/state"));
+  } catch (error) {
+    if (token) console.warn(error.message);
+  }
+}
+
+/* ---------- leads ---------- */
+const STATUS_BADGE = {
+  new: "new", drafted: "queued", queued: "queued", sent: "sent", replied: "new",
+  hot: "hot", not_interested: "out", opted_out: "out", skipped: "out",
+};
+
+function leadRow(lead) {
+  const last = lead.last_message;
+  const badges = [];
+  if (lead.status === "hot") badges.push('<span class="badge hot">HOT</span>');
+  if (lead.opted_out) badges.push('<span class="badge out">OPTED OUT</span>');
+  if (lead.needs_founder && !lead.opted_out && lead.status !== "hot") {
+    badges.push('<span class="badge queued">needs you</span>');
+  }
+  const status = '<span class="badge ' + (STATUS_BADGE[lead.status] || "") + '">' +
+    esc(lead.status.replace(/_/g, " ")) + "</span>";
+
+  let latest = '<span class="muted small">no messages</span>';
+  if (last) {
+    const preview = (last.body || "").replace(/\s+/g, " ").slice(0, 74);
+    latest = '<div class="small">' + esc(preview) +
+      (last.body && last.body.length > 74 ? "…" : "") + "</div>" +
+      '<div class="small muted">' + esc(last.direction) + " · " + esc(last.status) +
+      " · " + timeAgo(last.created_at) + "</div>";
+  }
+
+  let actions = '<button class="ghost small" data-act="open" data-id="' + lead.id +
+    '">Open</button>';
+  if (last && last.direction === "outbound" && last.status === "draft") {
+    actions += ' <button class="primary small" data-act="approve" data-id="' + last.id +
+      '">Approve</button> <button class="ghost small" data-act="skip" data-id="' + last.id +
+      '">Skip</button>';
+  }
+  if (last && last.direction === "outbound" && last.status === "queued") {
+    actions += ' <button class="primary small" data-act="send" data-id="' + last.id +
+      '">Send now</button>';
+  }
+  if (!lead.opted_out && lead.status === "sent") {
+    actions += ' <button class="ghost small" data-act="followup" data-id="' + lead.id +
+      '">Follow-up</button>';
+  }
+
+  return "<tr>" +
+    "<td><div>" + esc(lead.business_name || "—") + "</div>" +
+      '<div class="small muted">' + esc(lead.city || "") +
+      (lead.language ? " · " + esc(lead.language) : "") + "</div></td>" +
+    '<td class="mono small">' + esc(lead.phone) + "</td>" +
+    "<td>" + status + (badges.length ? "<br>" + badges.join(" ") : "") + "</td>" +
+    "<td>" + latest + "</td>" +
+    '<td style="text-align:right;white-space:nowrap">' + actions + "</td>" +
+    "</tr>";
+}
+
+async function loadLeads() {
+  const filter = $("statusFilter").value;
+  const query = filter ? "?status=" + encodeURIComponent(filter) : "";
+  try {
+    const data = await api("/api/leads" + query);
+    const rows = data.leads || [];
+    $("leadRows").innerHTML = rows.length
+      ? rows.map(leadRow).join("")
+      : '<tr><td colspan="5" class="muted small">No leads yet — import a CSV or add one above.</td></tr>';
+  } catch (error) {
+    toast(error.message, true);
+  }
+}
+
+$("statusFilter").addEventListener("change", loadLeads);
+
+$("leadRows").addEventListener("click", async (event) => {
+  const button = event.target.closest("button[data-act]");
+  if (!button) return;
+  const id = button.dataset.id;
+  const act = button.dataset.act;
+  button.disabled = true;
+  try {
+    if (act === "open") {
+      activeTab = "inbox";
+      switchTab("inbox");
+      await openThread(Number(id));
+      return;
+    }
+    if (act === "approve") await api("/api/messages/" + id + "/approve", { method: "POST" });
+    if (act === "skip") await api("/api/messages/" + id + "/skip", { method: "POST" });
+    if (act === "send") {
+      const result = await api("/api/messages/" + id + "/send", { method: "POST" });
+      toast(result.sent
+        ? (result.simulated ? "Dry run: message simulated" : "Message sent")
+        : "Not sent: " + (result.detail || result.reason));
+    }
+    if (act === "followup") {
+      await api("/api/leads/" + id + "/follow-up", { method: "POST" });
+      toast("Follow-up drafted");
+    }
+    await loadLeads();
+    await refreshState();
+  } catch (error) {
+    toast(error.message, true);
+  } finally {
+    button.disabled = false;
+  }
+});
+
+/* ---------- inbox ---------- */
+async function loadInbox() {
+  try {
+    const data = await api("/api/inbox");
+    const threads = data.threads || [];
+    $("threads").innerHTML = threads.length
+      ? threads.map((lead) => {
+          const last = lead.last_message || {};
+          const dot = lead.status === "hot" ? '<span class="badge hot">HOT</span>' :
+            lead.opted_out ? '<span class="badge out">OUT</span>' : "";
+          return '<div class="thread' + (activeLead === lead.id ? " active" : "") +
+            '" data-id="' + lead.id + '">' +
+            '<div class="t1"><span>' + esc(lead.business_name || lead.phone) + "</span>" +
+            "<span>" + dot + "</span></div>" +
+            '<div class="t2">' + esc((last.body || "").replace(/\s+/g, " ").slice(0, 44)) + "</div>" +
+            '<div class="small muted">' + esc(lead.phone) + " · " + timeAgo(last.created_at) + "</div>" +
+            "</div>";
+        }).join("")
+      : '<div class="muted small" style="padding:14px">No conversations yet.</div>';
+  } catch (error) {
+    toast(error.message, true);
+  }
+}
+
+$("threads").addEventListener("click", (event) => {
+  const row = event.target.closest(".thread");
+  if (row) openThread(Number(row.dataset.id));
+});
+
+async function openThread(leadId) {
+  activeLead = leadId;
+  document.querySelectorAll(".thread").forEach((el) => {
+    el.classList.toggle("active", Number(el.dataset.id) === leadId);
+  });
+  try {
+    const data = await api("/api/leads/" + leadId + "/messages");
+    const lead = data.lead;
+    $("convName").textContent = lead.business_name || lead.phone;
+    $("convPhone").textContent = lead.phone + (lead.city ? " · " + lead.city : "");
+    const badges = [];
+    if (lead.status === "hot") badges.push('<span class="badge hot">HOT LEAD</span>');
+    if (lead.opted_out) badges.push('<span class="badge out">OPTED OUT</span>');
+    if (lead.needs_founder) badges.push('<span class="badge queued">needs you</span>');
+    $("convBadges").innerHTML = badges.join(" ");
+
+    const messages = data.messages || [];
+    $("msgs").innerHTML = messages.length ? messages.map((message) => {
+      const out = message.direction === "outbound";
+      const meta = [message.status, message.intent, clock(message.created_at)]
+        .filter(Boolean).join(" · ");
+      let extra = "";
+      if (out && (message.status === "draft" || message.status === "queued")) {
+        extra = '<div style="margin-top:6px;display:flex;gap:6px;justify-content:flex-end">' +
+          (message.status === "draft"
+            ? '<button class="primary small" data-msg="approve" data-id="' + message.id + '">Approve</button>'
+            : '<button class="primary small" data-msg="send" data-id="' + message.id + '">Send</button>') +
+          '<button class="ghost small" data-msg="skip" data-id="' + message.id + '">Skip</button>' +
+          "</div>";
+      }
+      if (message.error) {
+        extra += '<div class="small" style="color:var(--red);margin-top:4px">' +
+          esc(message.error) + "</div>";
+      }
+      return '<div class="bub ' + (out ? "out" : "in") + '">' + esc(message.body) +
+        '<span class="meta">' + esc(meta) + "</span>" + extra + "</div>";
+    }).join("") : '<div class="muted small">No messages in this thread yet.</div>';
+    $("msgs").scrollTop = $("msgs").scrollHeight;
+  } catch (error) {
+    toast(error.message, true);
+  }
+}
+
+$("msgs").addEventListener("click", async (event) => {
+  const button = event.target.closest("button[data-msg]");
+  if (!button) return;
+  const id = button.dataset.id;
+  button.disabled = true;
+  try {
+    if (button.dataset.msg === "approve") await api("/api/messages/" + id + "/approve", { method: "POST" });
+    if (button.dataset.msg === "skip") await api("/api/messages/" + id + "/skip", { method: "POST" });
+    if (button.dataset.msg === "send") {
+      const result = await api("/api/messages/" + id + "/send", { method: "POST" });
+      toast(result.sent ? (result.simulated ? "Dry run: simulated" : "Sent")
+        : "Not sent: " + (result.detail || result.reason));
+    }
+    if (activeLead) await openThread(activeLead);
+    await refreshState();
+  } catch (error) {
+    toast(error.message, true);
+  } finally {
+    button.disabled = false;
+  }
+});
+
+$("btnReply").addEventListener("click", async () => {
+  if (!activeLead) { toast("Open a conversation first", true); return; }
+  const body = $("replyBox").value.trim();
+  if (!body) return;
+  $("btnReply").disabled = true;
+  try {
+    const thread = await api("/api/leads/" + activeLead + "/messages");
+    await api("/api/replies", {
+      method: "POST",
+      body: JSON.stringify({ phone: thread.lead.phone_raw, body }),
+    });
+    $("replyBox").value = "";
+    toast("Reply logged");
+    await openThread(activeLead);
+    await loadInbox();
+    await loadLeads();
+    await refreshState();
+  } catch (error) {
+    toast(error.message, true);
+  } finally {
+    $("btnReply").disabled = false;
+  }
+});
+
+/* ---------- actions ---------- */
+async function withBusy(button, work) {
+  const label = button.textContent;
+  button.disabled = true;
+  button.innerHTML = '<span class="spin"></span>';
+  try { await work(); }
+  catch (error) { toast(error.message, true); }
+  finally { button.disabled = false; button.textContent = label; }
+}
+
+$("btnUpload").addEventListener("click", (event) => withBusy(event.currentTarget, async () => {
+  const file = $("csvFile").files[0];
+  if (!file) throw new Error("Choose a CSV file first");
+  const form = new FormData();
+  form.append("file", file);
+  const result = await api("/api/leads/import", { method: "POST", body: form });
+  toast("Imported " + result.added + " · dupes " + result.duplicates +
+    " · invalid " + result.invalid + " · medical " + result.medical);
+  $("csvFile").value = "";
+  await loadLeads();
+  await refreshState();
+}));
+
+$("btnSample").addEventListener("click", () => {
+  const csv = "phone,business_name,city,category,website,observation,preview_url,language\n" +
+    "9822012345,Sharma Interiors,Pune,Interiors,sharmainteriors.in,site is slow on mobile,,\n" +
+    "9822012346,Patil Caterers,Nagpur,Catering,,no enquiry form,,\n";
+  const url = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "leads-template.csv";
+  link.click();
+  URL.revokeObjectURL(url);
+});
+
+$("manualForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const button = event.target.querySelector("button[type=submit]");
+  await withBusy(button, async () => {
+    await api("/api/leads", {
+      method: "POST",
+      body: JSON.stringify({
+        phone: $("mPhone").value.trim(),
+        business_name: $("mBusiness").value.trim(),
+        city: $("mCity").value.trim(),
+        observation_gap: $("mObs").value.trim(),
+        language: $("mLang").value,
+      }),
+    });
+    $("mPhone").value = ""; $("mBusiness").value = "";
+    $("mCity").value = ""; $("mObs").value = "";
+    toast("Lead added and drafted");
+    await loadLeads();
+    await refreshState();
+  });
+});
+
+$("btnDraftAll").addEventListener("click", (event) => withBusy(event.currentTarget, async () => {
+  const result = await api("/api/leads/draft-all", { method: "POST" });
+  toast("Drafted " + result.drafted + " message(s)");
+  await loadLeads();
+}));
+
+$("btnDrain").addEventListener("click", (event) => withBusy(event.currentTarget, async () => {
+  const result = await api("/api/queue/drain", { method: "POST" });
+  toast("Sent " + result.sent + " · failed " + result.failed + " · deferred " + result.deferred);
+  await loadLeads();
+  await refreshState();
+}));
+
+$("autoSend").addEventListener("change", async (event) => {
+  const mode = event.target.checked ? "auto" : "manual";
+  try {
+    await api("/api/settings", {
+      method: "POST",
+      body: JSON.stringify({ approval_mode: mode }),
+    });
+    toast(mode === "auto" ? "Auto-send enabled" : "Manual approval enabled");
+    await refreshState();
+  } catch (error) {
+    event.target.checked = !event.target.checked;
+    toast(error.message, true);
+  }
+});
+
+$("btnSaveApproval").addEventListener("click", (event) => withBusy(event.currentTarget, async () => {
+  await api("/api/settings", {
+    method: "POST",
+    body: JSON.stringify({ approval_mode: $("approvalMode").value }),
+  });
+  toast("Saved");
+  await refreshState();
+}));
+
+/* ---------- mode switch ---------- */
+document.querySelectorAll("#modeSwitch button").forEach((button) => {
+  button.addEventListener("click", async () => {
+    const mode = button.dataset.mode;
+    if (state && state.mode === mode) return;
+    let confirm = false;
+    if (mode === "live") {
+      const typed = window.prompt(
+        "Going LIVE will send real WhatsApp messages from +91 82082 71038.\n\n" +
+        "Warm-up caps, business hours and pacing still apply.\n\n" +
+        "Type LIVE to confirm:"
+      );
+      if (typed !== "LIVE") return;
+      confirm = true;
+    }
+    button.disabled = true;
+    try {
+      await api("/api/mode", { method: "POST", body: JSON.stringify({ mode, confirm }) });
+      toast(mode === "live" ? "LIVE mode — messages will be sent" : "Dry run mode");
+      await refreshState();
+      await loadLeads();
+    } catch (error) {
+      toast(error.message, true);
+    } finally {
+      button.disabled = false;
+    }
+  });
+});
+
+/* ---------- settings ---------- */
+function renderSettings(s) {
+  const rows = [
+    ["Approval", s.approval_mode === "auto" ? "Auto-send" : "Manual"],
+    ["Default language", s.default_language],
+    ["Business hours", s.business_hours_start + ":00 – " + s.business_hours_end + ":00 " +
+      (s.business_timezone || "")],
+    ["Warm-up caps", s.warmup_week1_cap + " / " + s.warmup_week2_cap + " / " +
+      s.warmup_week3_cap + " per day"],
+    ["Pacing", s.min_gap_seconds + "–" + s.max_gap_seconds + " s between sends"],
+    ["Follow-ups", "max " + s.max_follow_ups + " after " + s.follow_up_min_gap_days + " days"],
+    ["Message writer", s.llm_provider],
+    ["Founder", s.founder_name + " · " + s.founder_whatsapp],
+  ];
+  $("settingsGrid").innerHTML = rows.map(([label, value]) =>
+    '<div><div class="small muted">' + esc(label) + "</div>" +
+    '<div style="font-weight:600">' + esc(value) + "</div></div>").join("");
+
+  const labels = {
+    meta_access_token: "Meta access token",
+    meta_webhook_secret: "Webhook signing secret",
+    meta_verify_token: "Webhook verify token",
+    telegram: "Telegram alerts",
+    llm_key: "LLM API key",
+  };
+  $("secrets").innerHTML = Object.entries(labels).map(([key, label]) => {
+    const set = s.secrets_set && s.secrets_set[key];
+    return '<div class="row"><span class="pill ' + (set ? "ok" : "warn") + '">' +
+      (set ? "set" : "not set") + "</span><span>" + esc(label) + "</span></div>";
+  }).join("");
+  $("approvalMode").value = s.approval_mode || "manual";
+}
+
+async function loadSettings() {
+  try { renderSettings(await api("/api/settings")); }
+  catch (error) { toast(error.message, true); }
+}
+
+/* ---------- tabs & boot ---------- */
+function switchTab(name) {
+  activeTab = name;
+  document.querySelectorAll(".tabs button").forEach((button) => {
+    button.classList.toggle("active", button.dataset.tab === name);
+  });
+  ["leads", "inbox", "settings"].forEach((tab) => {
+    $("tab-" + tab).classList.toggle("hidden", tab !== name);
+  });
+  if (name === "inbox") loadInbox();
+  if (name === "settings") loadSettings();
+}
+document.querySelectorAll(".tabs button").forEach((button) => {
+  button.addEventListener("click", () => switchTab(button.dataset.tab));
+});
+
+async function tick() {
+  await refreshState();
+  if (activeTab === "leads") await loadLeads();
+  if (activeTab === "inbox") {
+    await loadInbox();
+    if (activeLead) await openThread(activeLead);
+  }
+}
+
+function boot() {
+  tick();
+  if (pollTimer) clearInterval(pollTimer);
+  pollTimer = setInterval(tick, 15000);
+}
+
+if (token) {
+  $("gate").classList.add("hidden");
+  $("app").classList.remove("hidden");
+  boot();
+}
+})();
+</script>
+</body>
+</html>

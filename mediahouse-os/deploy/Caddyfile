@@ -1,0 +1,23 @@
+# Caddy reverse proxy for Media House OS.
+#
+# Install: copy this file to /etc/caddy/Caddyfile, then reload the caddy service.
+# Caddy fetches the TLS certificate automatically; no other service is involved.
+
+os.mediahouse.example {
+	encode zstd gzip
+
+	# The live event stream (SSE) must not be buffered.
+	@events path /api/events/stream
+	reverse_proxy @events 127.0.0.1:8000 {
+		flush_interval -1
+	}
+
+	reverse_proxy 127.0.0.1:8000
+
+	header {
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+}

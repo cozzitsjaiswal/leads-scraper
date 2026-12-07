@@ -1,0 +1,30 @@
+{
+  "name": "15127098cc8345cfc4cb95d8",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "start": "node --experimental-sqlite dist/selfhost/server.mjs",
+    "selfhost": "node scripts/build-selfhost.mjs && node --experimental-sqlite dist/selfhost/server.mjs",
+    "build:selfhost": "node scripts/build-selfhost.mjs",
+    "test": "node --experimental-sqlite --test test/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=22.5"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@hono/node-server": "^2.1.11",
+    "hono": "^4.13.22",
+    "nodemailer": "^10.6.3"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "@types/nodemailer": "^8.0.2",
+    "esbuild": "^0.28.2",
+    "wrangler": "^4.168.0"
+  }
+}

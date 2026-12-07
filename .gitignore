@@ -1,0 +1,14 @@
+# Dependencies
+node_modules/
+
+# Wrangler local state (dev server, miniflare cache, DO/D1 sqlite)
+.wrangler/
+
+# Secrets and local overrides - never commit these
+.env
+.env.*
+!.env.example
+.dev.vars
+
+# Build output
+dist/

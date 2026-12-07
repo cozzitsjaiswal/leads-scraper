@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Lead-gen · self-hosted</title>
+    <style>
+      :root {
+        --bg: #0f1115;
+        --panel: #171a21;
+        --line: #262b36;
+        --text: #e6e9ef;
+        --muted: #98a2b3;
+        --accent: #6ee7b7;
+        --warn: #fbbf24;
+        --bad: #f87171;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font: 15px/1.55 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      }
+      header {
+        display: flex;
+        align-items: baseline;
+        gap: 0.75rem;
+        padding: 1.25rem 1.5rem;
+        border-bottom: 1px solid var(--line);
+      }
+      header h1 { font-size: 1.1rem; margin: 0; letter-spacing: 0.01em; }
+      header span { color: var(--muted); font-size: 0.85rem; }
+      main { padding: 1.5rem; display: grid; gap: 1.25rem; max-width: 1180px; }
+      .grid { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+      section { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 1.1rem; }
+      section h2 { margin: 0 0 0.75rem; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+      .stat { font-size: 1.6rem; font-variant-numeric: tabular-nums; }
+      .stat small { font-size: 0.8rem; color: var(--muted); display: block; }
+      button {
+        background: var(--accent);
+        color: #06281c;
+        border: 0;
+        border-radius: 8px;
+        padding: 0.55rem 0.9rem;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      button.secondary { background: transparent; color: var(--text); border: 1px solid var(--line); }
+      button:disabled { opacity: 0.5; cursor: progress; }
+      input, select {
+        background: #0d1015;
+        border: 1px solid var(--line);
+        color: var(--text);
+        border-radius: 8px;
+        padding: 0.45rem 0.6rem;
+        font: inherit;
+        width: 100%;
+      }
+      label { display: grid; gap: 0.3rem; font-size: 0.82rem; color: var(--muted); }
+      .row { display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: end; }
+      .row > * { flex: 1 1 130px; }
+      table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+      th, td { text-align: left; padding: 0.45rem 0.5rem; border-bottom: 1px solid var(--line); }
+      th { color: var(--muted); font-weight: 500; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; }
+      .pill { padding: 0.1rem 0.5rem; border-radius: 999px; font-size: 0.72rem; border: 1px solid var(--line); }
+      .ok { color: var(--accent); }
+      .warn { color: var(--warn); }
+      .bad { color: var(--bad); }
+      pre { white-space: pre-wrap; word-break: break-word; margin: 0; font-size: 0.8rem; color: var(--muted); }
+      .problems { margin: 0; padding-left: 1.1rem; color: var(--warn); font-size: 0.85rem; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Lead-gen</h1>
+      <span>self-hosted · OpenStreetMap + SMTP + SQLite</span>
+    </header>
+    <main>
+      <section>
+        <h2>Access</h2>
+        <div class="row">
+          <label>Admin token
+            <input id="token" type="password" placeholder="ADMIN_TOKEN" autocomplete="off" />
+          </label>
+          <button class="secondary" onclick="saveToken()">Save</button>
+          <button class="secondary" onclick="refresh()">Refresh</button>
+        </div>
+        <p id="authHint" class="warn"></p>
+      </section>
+
+      <div class="grid">
+        <section><h2>Leads</h2><div class="stat" id="statLeads">–</div><small>emailed so far</small></section>
+        <section><h2>Sent today</h2><div class="stat" id="statToday">–</div><small>of the daily cap</small></section>
+        <section><h2>Suppressed</h2><div class="stat" id="statSuppressed">–</div><small>opt-outs and bounces</small></section>
+        <section><h2>Runs</h2><div class="stat" id="statRuns">–</div><small>recorded</small></section>
+      </div>
+
+      <section>
+        <h2>Readiness</h2>
+        <div id="ready"></div>
+        <ul class="problems" id="problems"></ul>
+      </section>
+
+      <section>
+        <h2>Run</h2>
+        <div class="row">
+          <button id="runBtn" onclick="runNow(false)">Run pipeline</button>
+          <button class="secondary" onclick="runNow(true)">Dry run</button>
+          <label>Dry run
+            <select id="dryRun"><option value="true">on</option><option value="false">off</option></select>
+          </label>
+          <label>Max / day
+            <input id="maxDay" type="number" min="1" value="40" />
+          </label>
+          <label>Max / run
+            <input id="maxRun" type="number" min="1" value="40" />
+          </label>
+          <label>Kill switch
+            <select id="kill"><option value="false">off</option><option value="true">on</option></select>
+          </label>
+          <label>Scheduler
+            <select id="sched"><option value="false">off</option><option value="true">on</option></select>
+          </label>
+          <button class="secondary" onclick="saveSettings()">Save settings</button>
+        </div>
+        <pre id="runOut" style="margin-top:0.9rem"></pre>
+      </section>
+
+      <section>
+        <h2>Recent runs</h2>
+        <table>
+          <thead><tr><th>When</th><th>Target</th><th>Found</th><th>Sent</th><th>Failed</th><th>Skipped</th><th>Dry</th></tr></thead>
+          <tbody id="runs"></tbody>
+        </table>
+      </section>
+
+      <section>
+        <h2>Leads</h2>
+        <table>
+          <thead><tr><th>Business</th><th>Email</th><th>City</th><th>Type</th><th>Sent</th><th>Reply</th></tr></thead>
+          <tbody id="leads"></tbody>
+        </table>
+      </section>
+    </main>
+    <script>
+      const $ = (id) => document.getElementById(id);
+      const token = () => localStorage.getItem("leadgenToken") || "";
+      const headers = () => (token() ? { Authorization: `Bearer ${token()}` } : {});
+
+      function saveToken() {
+        localStorage.setItem("leadgenToken", $("token").value.trim());
+        refresh();
+      }
+
+      async function api(path, init = {}) {
+        const response = await fetch(path, { ...init, headers: { ...headers(), ...(init.headers || {}) } });
+        if (response.status === 401) {
+          $("authHint").textContent = "Unauthorized: paste ADMIN_TOKEN above.";
+          throw new Error("unauthorized");
+        }
+        $("authHint").textContent = "";
+        return response.json();
+      }
+
+      async function refresh() {
+        const health = await fetch("/api/health").then((r) => r.json());
+        const ready = health.readiness;
+        $("ready").innerHTML = [
+          ["SMTP", ready.smtp],
+          ["Sending live", ready.sending],
+          ["Scheduler", ready.scheduler],
+          ["Admin token", ready.adminToken],
+        ]
+          .map(([label, ok]) => `<span class="pill ${ok ? "ok" : "warn"}">${label}: ${ok ? "yes" : "no"}</span>`)
+          .join(" ");
+        $("problems").innerHTML = ready.problems.map((p) => `<li>${p}</li>`).join("");
+        $("statLeads").textContent = health.stats.deliveries;
+        $("statToday").textContent = health.stats.sendsToday;
+        $("statSuppressed").textContent = health.stats.suppressions;
+        $("statRuns").textContent = health.stats.runs;
+
+        try {
+          const cfg = await api("/api/config");
+          const rt = cfg.runtime || {};
+          $("dryRun").value = String(rt.dryRun ?? cfg.config.dryRun);
+          $("kill").value = String(rt.killSwitch ?? cfg.config.killSwitch);
+          $("sched").value = String(rt.enableScheduler ?? cfg.config.enableScheduler);
+          $("maxDay").value = rt.maxSendsPerDay ?? cfg.config.maxSendsPerDay;
+          $("maxRun").value = rt.maxSendsPerRun ?? cfg.config.maxSendsPerRun;
+
+          const runs = await api("/api/runs");
+          $("runs").innerHTML = runs.runs
+            .map(
+              (r) =>
+                `<tr><td>${new Date(r.at).toLocaleString()}</td><td>${r.target}</td><td>${r.totalFound}</td>` +
+                `<td>${r.sent}</td><td>${r.failed}</td><td>${r.skipped}</td><td>${r.dryRun ? "yes" : "no"}</td></tr>`
+            )
+            .join("");
+
+          const leads = await api("/api/leads?limit=100");
+          $("leads").innerHTML = leads.leads
+            .map(
+              (l) =>
+                `<tr><td>${escapeHtml(l.businessName)}</td><td>${escapeHtml(l.email)}</td><td>${escapeHtml(l.city)}</td>` +
+                `<td>${escapeHtml(l.businessType || "")}</td><td>${l.emailSent ? "yes" : "no"}</td><td>${l.replyStatus}</td></tr>`
+            )
+            .join("");
+        } catch (error) {
+          if (error.message !== "unauthorized") console.error(error);
+        }
+      }
+
+      function escapeHtml(value) {
+        return String(value).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+      }
+
+      async function runNow(dry) {
+        const button = dry ? $("runBtn").nextElementSibling : $("runBtn");
+        button.disabled = true;
+        $("runOut").textContent = "Running discovery and outreach… (OpenStreetMap allows ~1 request/second)";
+        try {
+          const result = await api(`/api/pipeline/run${dry ? "?dryRun=true" : ""}`, { method: "POST" });
+          $("runOut").textContent = JSON.stringify(
+            {
+              sent: result.emails?.sent,
+              generated: result.emails?.generated,
+              found: result.discovery?.totalFound,
+              withoutEmail: result.discovery?.withoutEmail,
+              failed: result.failedEmails,
+              skipped: result.skipped?.length,
+            },
+            null,
+            2
+          );
+        } catch (error) {
+          $("runOut").textContent = String(error.message || error);
+        } finally {
+          button.disabled = false;
+          refresh();
+        }
+      }
+
+      async function saveSettings() {
+        await api("/api/config", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            dryRun: $("dryRun").value === "true",
+            killSwitch: $("kill").value === "true",
+            enableScheduler: $("sched").value === "true",
+            maxSendsPerDay: Number($("maxDay").value),
+            maxSendsPerRun: Number($("maxRun").value),
+          }),
+        });
+        refresh();
+      }
+
+      $("token").value = token();
+      refresh();
+    </script>
+  </body>
+</html>

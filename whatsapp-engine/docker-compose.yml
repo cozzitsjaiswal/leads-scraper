@@ -1,0 +1,59 @@
+services:
+  whatsapp-engine:
+    build: .
+    container_name: whatsapp-engine
+    restart: unless-stopped
+    ports:
+      - "8010:8010"
+    environment:
+      - DATABASE_URL=sqlite:///./whatsapp.db
+      - DATA_DIR=/app/data
+      - dry_run_email=True
+      - dry_run_calls=True
+      - skip_medical=True
+      - llm_provider=offline
+      - llm_model=llama3.1
+      - ollama_base_url=http://127.0.0.1:11434
+      - voice_mode=browser
+      - worker_concurrency=2
+      - job_max_attempts=3
+      - job_retry_delay_seconds=5.0
+      - transport=dry_run
+      - send_mode=dry_run
+      - approval_mode=manual
+      - business_hours_start=10
+      - business_hours_end=19
+      - business_timezone=Asia/Kolkata
+      - min_gap_seconds=45
+      - max_gap_seconds=180
+      - follow_up_min_gap_days=4
+      - max_follow_ups=3
+      - typing_base_seconds=0.5
+      - typing_seconds_per_char=0.05
+      - typing_max_seconds=5.0
+      - queue_outside_hours=False
+      - warmup_week1_cap=10
+      - warmup_week2_cap=20
+      - warmup_week3plus_cap=35
+      - warmup_ramp_days=7
+      - owner_name=Shubham Jaiswal
+      - owner_whatsapp=+918208271038
+      - agency_name=Media House
+      - default_language=hinglish
+      - live=False
+    volumes:
+      - ./data:/app/data
+    working_dir: /app
+
+  # Optional: local session bridge for Local Session transport
+  local-session:
+    image: alpine:latest
+    container_name: local-session
+    restart: unless-stopped
+    ports:
+      - "8011:8011"
+    environment:
+      - WEBHOOK_URL=http://host.docker.internal:8011/webhook
+      - SHARED_SECRET=local_session_secret
+    volumes:
+      - ./data:/app/data

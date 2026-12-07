@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Media House OS - Command Center</title>
+<style>
+:root{
+  --bg:#0a0f1a; --panel:#111a2b; --panel2:#16223a; --line:#22304d;
+  --ink:#e8eefc; --muted:#8b9ab8; --accent:#2dd4bf; --accent2:#38bdf8;
+  --hot:#f87171; --warm:#fbbf24; --cool:#60a5fa; --cold:#64748b;
+  --ok:#34d399; --warn:#fbbf24; --bad:#f87171;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--accent2);text-decoration:none}
+button{font:inherit;cursor:pointer}
+.wrap{width:min(1500px,96vw);margin:0 auto;padding:0 4px}
+
+header{position:sticky;top:0;z-index:40;background:rgba(10,15,26,.9);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:18px;padding:12px 0;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.01em;font-size:1.05rem}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 4px rgba(52,211,153,.14)}
+.dot.off{background:var(--bad);box-shadow:0 0 0 4px rgba(248,113,113,.14)}
+.pills{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto;align-items:center}
+.pill{border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:999px;padding:5px 12px;font-size:.78rem;font-weight:600}
+.pill b{color:var(--ink);font-weight:700}
+.pill.dry{border-color:#3f3a1f;background:#221d0d;color:#fcd34d}
+.pill.live{border-color:#14532d;background:#0d2418;color:#4ade80}
+
+main{padding:22px 0 60px;display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+main>*{min-width:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
+.card h2{font-size:.82rem;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin-bottom:14px;font-weight:700}
+
+.cmd textarea{width:100%;min-height:76px;resize:vertical;background:#0c1424;border:1px solid var(--line);border-radius:12px;color:var(--ink);padding:14px;font:inherit;font-size:1rem}
+.cmd textarea:focus{outline:2px solid rgba(45,212,191,.35);border-color:var(--accent)}
+.cmd-row{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap;align-items:center}
+.btn{background:var(--accent);color:#04211d;border:none;border-radius:10px;padding:10px 18px;font-weight:700;font-size:.92rem}
+.btn:hover{filter:brightness(1.08)}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.sm{padding:6px 12px;font-size:.8rem;border-radius:8px}
+.btn.danger{background:#7f1d1d;color:#fecaca}
+.hint{color:var(--muted);font-size:.82rem}
+.examples{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.examples button{background:var(--panel2);border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:5px 11px;font-size:.78rem}
+.examples button:hover{color:var(--ink);border-color:var(--accent)}
+
+.plan{margin-top:14px;border-top:1px dashed var(--line);padding-top:12px;display:none}
+.plan.show{display:block}
+.plan ol{margin:8px 0 0 20px;font-size:.88rem;color:var(--muted)}
+.plan li{margin-bottom:4px}
+.plan li b{color:var(--accent)}
+.warn{color:#fcd34d;font-size:.85rem;margin-top:8px}
+
+.grid2{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:18px}
+.grid2>*{min-width:0}
+@media(max-width:1080px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:10px}
+.stat{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px}
+.stat b{display:block;font-size:1.5rem;line-height:1.2}
+.stat span{font-size:.74rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.tabs button{background:transparent;border:1px solid transparent;color:var(--muted);border-radius:9px;padding:7px 13px;font-size:.86rem;font-weight:600}
+.tabs button[aria-selected=true]{background:var(--panel2);border-color:var(--line);color:var(--ink)}
+.pane{display:none}
+.pane.show{display:block}
+
+table{width:100%;border-collapse:collapse;font-size:.86rem}
+th{text-align:left;color:var(--muted);font-weight:600;font-size:.74rem;text-transform:uppercase;letter-spacing:.06em;padding:8px 10px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--panel)}
+td{padding:9px 10px;border-bottom:1px solid rgba(34,48,77,.55);vertical-align:top}
+tr:hover td{background:rgba(56,189,248,.04)}
+.scroll{max-height:430px;overflow:auto;border-radius:10px}
+@media(max-width:640px){table{min-width:600px}}
+.tier{display:inline-block;font-size:.7rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:6px}
+.tier.hot{background:rgba(248,113,113,.16);color:var(--hot)}
+.tier.warm{background:rgba(251,191,36,.16);color:var(--warm)}
+.tier.cool{background:rgba(96,165,250,.16);color:var(--cool)}
+.tier.cold{background:rgba(100,116,139,.18);color:var(--cold)}
+.tag{display:inline-block;font-size:.7rem;background:var(--panel2);border:1px solid var(--line);color:var(--muted);border-radius:5px;padding:1px 6px;margin:1px 2px 1px 0}
+.status{font-size:.74rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.status.succeeded{color:var(--ok)} .status.running{color:var(--accent2)} .status.failed{color:var(--bad)} .status.pending{color:var(--warm)}
+
+.empty{color:var(--muted);font-size:.86rem;padding:18px 4px}
+label.field{display:block;margin-bottom:12px}
+label.field span{display:block;font-size:.78rem;color:var(--muted);margin-bottom:5px;font-weight:600}
+input[type=text],input[type=number],input[type=password],select,textarea{width:100%;background:#0c1424;border:1px solid var(--line);border-radius:9px;color:var(--ink);padding:9px 11px;font:inherit;font-size:.9rem}
+.switch{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:11px 0;border-bottom:1px solid rgba(34,48,77,.55)}
+.switch:last-child{border-bottom:none}
+.switch p{font-size:.85rem;color:var(--muted);margin-top:2px}
+.toggle{position:relative;width:46px;height:26px;border-radius:999px;background:#334155;border:none;flex:none;transition:background .15s}
+.toggle[aria-checked=true]{background:var(--accent)}
+.toggle::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .15s}
+.toggle[aria-checked=true]::after{transform:translateX(20px)}
+
+.chat{display:flex;flex-direction:column;gap:10px;max-height:340px;overflow:auto;padding:4px}
+.msg{max-width:82%;padding:9px 13px;border-radius:12px;font-size:.88rem;line-height:1.5}
+.msg.agent{background:rgba(45,212,191,.1);border:1px solid rgba(45,212,191,.25);align-self:flex-start}
+.msg.customer{background:var(--panel2);border:1px solid var(--line);align-self:flex-end}
+.msg small{display:block;color:var(--muted);font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.log{background:#080d16;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:12px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;color:#9fb0cc;max-height:180px;overflow:auto;white-space:pre-wrap}
+.badge{font-size:.7rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;padding:2px 7px;border-radius:6px;background:var(--panel2);border:1px solid var(--line);color:var(--muted)}
+.badge.ok{color:var(--ok);border-color:#14532d}
+.badge.bad{color:var(--bad);border-color:#7f1d1d}
+</style>
+</head>
+<body>
+<header><div class="wrap bar">
+  <div class="brand"><span class="dot" id="health-dot"></span> Media House OS</div>
+  <div class="pills">
+    <span class="pill" id="pill-leads">Leads <b>0</b></span>
+    <span class="pill" id="pill-emails">Emails <b>0</b></span>
+    <span class="pill" id="pill-calls">Calls <b>0</b></span>
+    <span class="pill" id="pill-jobs">Jobs <b>0</b></span>
+    <span class="pill dry" id="pill-email-mode">Email: DRY RUN</span>
+    <span class="pill dry" id="pill-call-mode">Calls: DRY RUN</span>
+  </div>
+</div></header>
+
+<main class="wrap">
+
+  <section class="card cmd">
+    <h2>Command bar &mdash; type what you want, in Hinglish or English</h2>
+    <textarea id="command" placeholder="Pune ke 50 interior designers nikalo, unhe personalized email bhejo, aur jo reply na karein unhe AI call lagao"></textarea>
+    <div class="cmd-row">
+      <button class="btn" id="run-command">Run command</button>
+      <button class="btn ghost" id="preview-command">Preview plan only</button>
+      <span class="hint" id="cmd-hint">Everything runs DRY RUN until you flip it live in Settings.</span>
+    </div>
+    <div class="examples">
+      <button>Pune ke 50 interior designers nikalo aur email bhejo</button>
+      <button>Nashik ke 20 architects nikalo, website preview banao</button>
+      <button>Jo reply na karein unhe call lagao</button>
+      <button>Inbox check karo, replies dekho</button>
+    </div>
+    <div class="plan" id="plan-box">
+      <div class="row"><b id="plan-reply"></b></div>
+      <ol id="plan-steps"></ol>
+      <div class="warn" id="plan-warnings"></div>
+    </div>
+  </section>
+
+  <div class="grid2">
+    <section class="card">
+      <h2>Pipeline</h2>
+      <div class="stats" id="stats"></div>
+      <div class="tabs" role="tablist" style="margin-top:16px">
+        <button role="tab" aria-selected="true" data-pane="leads">Leads</button>
+        <button role="tab" aria-selected="false" data-pane="jobs">Jobs</button>
+        <button role="tab" aria-selected="false" data-pane="calls">Calls</button>
+        <button role="tab" aria-selected="false" data-pane="sites">Sites</button>
+      </div>
+
+      <div class="pane show" id="pane-leads">
+        <div class="row" style="margin-bottom:10px">
+          <input type="text" id="filter-city" placeholder="City" style="max-width:140px">
+          <input type="text" id="filter-category" placeholder="Category" style="max-width:180px">
+          <button class="btn sm ghost" id="refresh-leads">Refresh</button>
+          <span class="hint" id="leads-total"></span>
+        </div>
+        <div class="scroll"><table>
+          <thead><tr><th>Business</th><th>Score</th><th>Contact</th><th>Gaps</th><th>Status</th><th></th></tr></thead>
+          <tbody id="leads-body"><tr><td colspan="6" class="empty">No leads yet. Run a scrape command above.</td></tr></tbody>
+        </table></div>
+      </div>
+
+      <div class="pane" id="pane-jobs">
+        <div class="row" style="margin-bottom:10px">
+          <button class="btn sm ghost" id="refresh-jobs">Refresh</button>
+          <span class="hint">Jobs are persistent: restarting the server does not lose them.</span>
+        </div>
+        <div class="scroll"><table>
+          <thead><tr><th>#</th><th>Kind</th><th>Status</th><th>Result</th><th>Created</th></tr></thead>
+          <tbody id="jobs-body"><tr><td colspan="5" class="empty">No jobs yet.</td></tr></tbody>
+        </table></div>
+      </div>
+
+      <div class="pane" id="pane-calls">
+        <div class="row" style="margin-bottom:10px"><button class="btn sm ghost" id="refresh-calls">Refresh</button></div>
+        <div class="scroll"><table>
+          <thead><tr><th>#</th><th>To</th><th>Outcome</th><th>Objection</th><th>Lang</th><th>Mode</th></tr></thead>
+          <tbody id="calls-body"><tr><td colspan="6" class="empty">No calls logged yet.</td></tr></tbody>
+        </table></div>
+      </div>
+
+      <div class="pane" id="pane-sites">
+        <div class="row" style="margin-bottom:10px"><button class="btn sm ghost" id="refresh-sites">Refresh</button></div>
+        <div class="scroll"><table>
+          <thead><tr><th>Business</th><th>Lang</th><th>Preview</th><th>Opened</th></tr></thead>
+          <tbody id="sites-body"><tr><td colspan="4" class="empty">No preview sites yet.</td></tr></tbody>
+        </table></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Live feed</h2>
+      <div class="log" id="event-log">waiting for events...</div>
+      <h2 style="margin-top:20px">Browser call test</h2>
+      <div class="row" style="margin-bottom:10px">
+        <input type="number" id="call-lead-id" placeholder="Lead ID" style="max-width:110px">
+        <select id="call-language" style="max-width:140px">
+          <option value="">lead default</option>
+          <option value="hinglish">Hinglish</option>
+          <option value="english">English</option>
+          <option value="marathi">Marathi</option>
+        </select>
+        <button class="btn sm" id="start-call">Start call</button>
+        <button class="btn sm danger" id="hangup-call" disabled>Hang up</button>
+      </div>
+      <div class="chat" id="call-chat"><div class="empty">Start a call to talk to the agent. Type the customer's replies below (or use the mic).</div></div>
+      <div class="row" style="margin-top:10px">
+        <input type="text" id="call-input" placeholder="Customer says..." disabled>
+        <button class="btn sm ghost" id="send-turn" disabled>Send</button>
+        <button class="btn sm ghost" id="mic-toggle" disabled>Mic</button>
+      </div>
+      <div class="hint" id="call-status" style="margin-top:8px"></div>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>Settings</h2>
+    <div class="grid2" style="gap:26px">
+      <div>
+        <div class="switch">
+          <div><b>Email engine</b><p>Off = every email is composed and logged but never transmitted.</p></div>
+          <button class="toggle" id="tg-email" aria-checked="true" aria-label="Email live mode"></button>
+        </div>
+        <div class="switch">
+          <div><b>Calling engine</b><p>Off = simulated transcripts only. Live calling needs a SIP trunk.</p></div>
+          <button class="toggle" id="tg-calls" aria-checked="true" aria-label="Calls live mode"></button>
+        </div>
+        <div class="switch">
+          <div><b>Medical exclusion</b><p>Clinics, doctors and hospitals are never scraped, emailed or called.</p></div>
+          <button class="toggle" id="tg-medical" aria-checked="true" aria-label="Skip medical"></button>
+        </div>
+        <label class="field" style="margin-top:16px"><span>Daily email cap</span><input type="number" id="set-daily-cap" min="1" max="500"></label>
+        <label class="field"><span>Per-domain email cap</span><input type="number" id="set-domain-cap" min="1" max="10"></label>
+      </div>
+      <div>
+        <label class="field"><span>Voice mode</span>
+          <select id="set-voice-mode">
+            <option value="browser">browser (test) - available</option>
+            <option value="sip" disabled>sip (live trunk) - not connected yet</option>
+          </select>
+        </label>
+        <div class="hint" style="margin-top:-8px">Live calling is not connected yet. Calls run in the browser test mode above; a SIP trunk alone does not enable them.</div>
+        <label class="field"><span>LLM provider</span>
+          <select id="set-llm"><option value="offline">offline (no keys)</option><option value="ollama">ollama (local)</option><option value="gemini">gemini (free tier)</option><option value="groq">groq (free tier)</option></select>
+        </label>
+        <label class="field"><span>STT provider</span>
+          <select id="set-stt"><option value="browser">browser</option><option value="whisper">whisper (local)</option><option value="deepgram">deepgram</option></select>
+        </label>
+        <label class="field"><span>TTS provider</span>
+          <select id="set-tts"><option value="edge">edge-tts</option><option value="piper">piper (local)</option><option value="browser">browser</option></select>
+        </label>
+        <div class="row">
+          <button class="btn" id="save-settings">Save settings</button>
+          <span class="hint" id="settings-status"></span>
+        </div>
+        <div class="hint" style="margin-top:14px">SMTP/IMAP/SIP credentials live in <code>.env</code> on the server, never in the browser.</div>
+      </div>
+    </div>
+  </section>
+
+</main>
+<script>
+const $ = (sel) => document.querySelector(sel);
+const api = async (path, options) => {
+  const res = await fetch(path, {
+    headers: { "Content-Type": "application/json" },
+    ...options,
+  });
+  if (!res.ok) {
+    let detail = res.statusText;
+    try { const body = await res.json(); detail = body.detail || detail; } catch (e) {}
+    throw new Error(detail);
+  }
+  return res.status === 204 ? null : res.json();
+};
+const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => (
+  { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]
+));
+const shortTime = (iso) => {
+  if (!iso) return "-";
+  const d = new Date(iso);
+  return isNaN(d) ? String(iso) : d.toLocaleString();
+};
+
+function logEvent(text) {
+  const box = $("#event-log");
+  const stamp = new Date().toLocaleTimeString();
+  box.textContent = `[${stamp}] ${text}\n` + box.textContent;
+  if (box.textContent.length > 6000) box.textContent = box.textContent.slice(0, 6000);
+}
+
+function setMode(pill, isDry, label) {
+  pill.className = "pill " + (isDry ? "dry" : "live");
+  pill.textContent = `${label}: ${isDry ? "DRY RUN" : "LIVE"}`;
+}
+
+async function loadHealth() {
+  try {
+    const data = await api("/api/health");
+    $("#health-dot").className = "dot";
+    $("#pill-leads").innerHTML = `Leads <b>${data.counts.leads}</b>`;
+    $("#pill-emails").innerHTML = `Emails <b>${data.counts.emails}</b>`;
+    $("#pill-calls").innerHTML = `Calls <b>${data.counts.calls}</b>`;
+    $("#pill-jobs").innerHTML = `Jobs <b>${data.counts.pending_jobs} pending</b>`;
+    renderStats(data.counts);
+  } catch (err) {
+    $("#health-dot").className = "dot off";
+    logEvent("health check failed: " + err.message);
+  }
+}
+
+function renderStats(counts) {
+  const items = [
+    ["Leads", counts.leads], ["Emails", counts.emails], ["Calls", counts.calls],
+    ["Sites", counts.sites], ["Jobs", counts.jobs], ["Pending", counts.pending_jobs],
+  ];
+  $("#stats").innerHTML = items
+    .map(([label, value]) => `<div class="stat"><b>${value}</b><span>${label}</span></div>`)
+    .join("");
+}
+
+async function loadLeads() {
+  const params = new URLSearchParams({ limit: "100" });
+  const city = $("#filter-city").value.trim();
+  const category = $("#filter-category").value.trim();
+  if (city) params.set("city", city);
+  if (category) params.set("category", category);
+  try {
+    const data = await api("/api/leads?" + params.toString());
+    $("#leads-total").textContent = `${data.total} lead(s)`;
+    if (!data.items.length) {
+      $("#leads-body").innerHTML = `<tr><td colspan="6" class="empty">No leads match. Run a scrape command above.</td></tr>`;
+      return;
+    }
+    $("#leads-body").innerHTML = data.items.map((lead) => {
+      const gaps = lead.website_gaps.length
+        ? lead.website_gaps.map((g) => `<span class="tag">${esc(g)}</span>`).join("")
+        : `<span class="tag">none</span>`;
+      const contact = [lead.email, lead.phone].filter(Boolean).map(esc).join("<br>") || "-";
+      const flags = [
+        lead.opted_out ? `<span class="badge bad">opt-out</span>` : "",
+        lead.do_not_call ? `<span class="badge bad">DNC</span>` : "",
+      ].join(" ");
+      return `<tr>
+        <td><b>${esc(lead.business_name)}</b><br><span class="hint">${esc(lead.city || "-")}</span></td>
+        <td><span class="tier ${esc(lead.tier)}">${lead.score}</span></td>
+        <td>${contact}</td>
+        <td>${gaps}</td>
+        <td><span class="status">${esc(lead.status)}</span> ${flags}</td>
+        <td><button class="btn sm ghost" data-site="${lead.id}">Preview</button></td>
+      </tr>`;
+    }).join("");
+    document.querySelectorAll("[data-site]").forEach((btn) => {
+      btn.addEventListener("click", () => buildSite(Number(btn.dataset.site), btn));
+    });
+  } catch (err) {
+    logEvent("leads load failed: " + err.message);
+  }
+}
+
+async function buildSite(leadId, btn) {
+  const original = btn.textContent;
+  btn.textContent = "Building...";
+  btn.disabled = true;
+  try {
+    const data = await api(`/api/sites/lead/${leadId}`, { method: "POST" });
+    logEvent(`preview ready: ${data.url}`);
+    window.open(data.url, "_blank", "noopener");
+    loadSites();
+  } catch (err) {
+    logEvent("preview failed: " + err.message);
+  } finally {
+    btn.textContent = original;
+    btn.disabled = false;
+  }
+}
+
+async function loadJobs() {
+  try {
+    const data = await api("/api/jobs?limit=40");
+    if (!data.items.length) {
+      $("#jobs-body").innerHTML = `<tr><td colspan="5" class="empty">No jobs yet.</td></tr>`;
+      return;
+    }
+    $("#jobs-body").innerHTML = data.items.map((job) => {
+      const result = job.result
+        ? `<code style="font-size:.78rem">${esc(JSON.stringify(job.result).slice(0, 160))}</code>`
+        : (job.error ? `<span class="badge bad">${esc(job.error.slice(0, 90))}</span>` : "-");
+      return `<tr>
+        <td>${job.id}</td>
+        <td>${esc(job.kind)}</td>
+        <td><span class="status ${esc(job.status)}">${esc(job.status)}</span></td>
+        <td>${result}</td>
+        <td class="hint">${shortTime(job.created_at)}</td>
+      </tr>`;
+    }).join("");
+  } catch (err) {
+    logEvent("jobs load failed: " + err.message);
+  }
+}
+
+async function loadCalls() {
+  try {
+    const data = await api("/api/calls?limit=40");
+    if (!data.items.length) {
+      $("#calls-body").innerHTML = `<tr><td colspan="6" class="empty">No calls logged yet.</td></tr>`;
+      return;
+    }
+    $("#calls-body").innerHTML = data.items.map((call) => `<tr>
+      <td>${call.id}</td>
+      <td>${esc(call.to_number || "-")}</td>
+      <td><b>${esc(call.outcome)}</b></td>
+      <td>${call.objection ? `<span class="tag">${esc(call.objection)}</span>` : "-"}</td>
+      <td>${esc(call.language)}</td>
+      <td>${esc(call.dry_run ? "dry-run" : "live")}</td>
+    </tr>`).join("");
+  } catch (err) {
+    logEvent("calls load failed: " + err.message);
+  }
+}
+
+async function loadSites() {
+  try {
+    const data = await api("/api/sites?limit=40");
+    if (!data.items.length) {
+      $("#sites-body").innerHTML = `<tr><td colspan="4" class="empty">No preview sites yet.</td></tr>`;
+      return;
+    }
+    $("#sites-body").innerHTML = data.items.map((site) => `<tr>
+      <td>${esc(site.business_name)}</td>
+      <td>${esc(site.language)}</td>
+      <td><a href="${esc(site.url)}" target="_blank" rel="noopener">${esc(site.url)}</a></td>
+      <td>${site.views
+        ? `<span class="badge ok">${site.views}x</span> <span class="hint">${shortTime(site.last_view_at)}</span>`
+        : `<span class="hint">not opened</span>`}</td>
+    </tr>`).join("");
+  } catch (err) {
+    logEvent("sites load failed: " + err.message);
+  }
+}
+
+function renderPlan(plan) {
+  $("#plan-box").classList.add("show");
+  $("#plan-reply").textContent = plan.reply || "";
+  $("#plan-steps").innerHTML = plan.jobs.length
+    ? plan.jobs.map((job) => `<li><b>${esc(job.kind)}</b> &mdash; ${esc(job.note)}</li>`).join("")
+    : `<li>No steps planned.</li>`;
+  $("#plan-warnings").textContent = (plan.warnings || []).join(" ");
+}
+
+async function runCommand(execute) {
+  const command = $("#command").value.trim();
+  if (!command) return;
+  const btn = execute ? $("#run-command") : $("#preview-command");
+  const original = btn.textContent;
+  btn.textContent = execute ? "Running..." : "Planning...";
+  btn.disabled = true;
+  try {
+    const data = await api(execute ? "/api/command" : "/api/command/preview", {
+      method: "POST",
+      body: JSON.stringify({ command, execute }),
+    });
+    // /api/command wraps the plan, /api/command/preview returns it bare.
+    renderPlan(data.plan || data);
+    if (execute) {
+      logEvent(`command accepted: ${data.jobs.length} job(s) queued`);
+      loadJobs();
+      loadHealth();
+    } else {
+      logEvent("plan previewed (nothing queued)");
+    }
+  } catch (err) {
+    logEvent("command failed: " + err.message);
+    $("#plan-box").classList.add("show");
+    $("#plan-reply").textContent = "Command failed: " + err.message;
+    $("#plan-steps").innerHTML = "";
+  } finally {
+    btn.textContent = original;
+    btn.disabled = false;
+  }
+}
+
+let callSession = null;
+let recognition = null;
+
+function addMessage(role, text) {
+  const chat = $("#call-chat");
+  const empty = chat.querySelector(".empty");
+  if (empty) empty.remove();
+  const div = document.createElement("div");
+  div.className = "msg " + role;
+  div.innerHTML = `<small>${role === "agent" ? "AI agent" : "Customer"}</small>${esc(text)}`;
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function speak(text) {
+  if (!text || !window.speechSynthesis) return;
+  try {
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = "en-IN";
+    utter.rate = 1.0;
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(utter);
+  } catch (e) {}
+}
+
+function setCallActive(active) {
+  $("#call-input").disabled = !active;
+  $("#send-turn").disabled = !active;
+  $("#mic-toggle").disabled = !active;
+  $("#hangup-call").disabled = !active;
+  $("#start-call").disabled = active;
+}
+
+async function startCall() {
+  const leadId = Number($("#call-lead-id").value);
+  if (!leadId) { logEvent("enter a lead id to start a call"); return; }
+  try {
+    const data = await api("/api/calls/start", {
+      method: "POST",
+      body: JSON.stringify({ lead_id: leadId, language: $("#call-language").value || null }),
+    });
+    callSession = data.session_id;
+    $("#call-chat").innerHTML = "";
+    addMessage("agent", data.say);
+    speak(data.say);
+    setCallActive(true);
+    $("#call-status").textContent = `session ${data.session_id.slice(0, 8)} - stage ${data.stage} - ${data.mode}${data.dry_run ? " (dry run)" : ""}`;
+    logEvent(`call started for lead ${leadId}`);
+  } catch (err) {
+    logEvent("call start failed: " + err.message);
+    $("#call-status").textContent = "Call blocked: " + err.message;
+  }
+}
+
+async function sendTurn(text) {
+  if (!callSession || !text.trim()) return;
+  addMessage("customer", text);
+  $("#call-input").value = "";
+  try {
+    const data = await api("/api/calls/turn", {
+      method: "POST",
+      body: JSON.stringify({ session_id: callSession, text }),
+    });
+    if (data.say) { addMessage("agent", data.say); speak(data.say); }
+    $("#call-status").textContent = `stage ${data.stage}${data.outcome ? " - outcome " + data.outcome : ""}`;
+    if (data.done) {
+      logEvent(`call ended: ${data.outcome}${data.opt_out ? " (opt-out recorded)" : ""}`);
+      callSession = null;
+      setCallActive(false);
+      loadCalls();
+      loadLeads();
+      loadHealth();
+    }
+  } catch (err) {
+    logEvent("turn failed: " + err.message);
+  }
+}
+
+async function hangup() {
+  if (!callSession) return;
+  try {
+    const data = await api("/api/calls/hangup", {
+      method: "POST",
+      body: JSON.stringify({ session_id: callSession, text: "" }),
+    });
+    logEvent(`call hung up: ${data.outcome}`);
+  } catch (err) {
+    logEvent("hangup failed: " + err.message);
+  }
+  callSession = null;
+  setCallActive(false);
+  loadCalls();
+  loadLeads();
+}
+
+function toggleMic() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { $("#call-status").textContent = "This browser has no speech recognition; type the reply instead."; return; }
+  if (recognition) { recognition.stop(); recognition = null; $("#mic-toggle").textContent = "Mic"; return; }
+  recognition = new SR();
+  recognition.lang = "en-IN";
+  recognition.interimResults = false;
+  recognition.onresult = (event) => {
+    const said = event.results[0][0].transcript;
+    sendTurn(said);
+  };
+  recognition.onend = () => { recognition = null; $("#mic-toggle").textContent = "Mic"; };
+  recognition.start();
+  $("#mic-toggle").textContent = "Listening...";
+}
+
+function toggle(el) {
+  el.setAttribute("aria-checked", el.getAttribute("aria-checked") === "true" ? "false" : "true");
+}
+
+async function loadSettings() {
+  try {
+    const s = await api("/api/settings");
+    setMode($("#pill-email-mode"), s.dry_run_email, "Email");
+    setMode($("#pill-call-mode"), s.dry_run_calls, "Calls");
+    $("#tg-email").setAttribute("aria-checked", String(s.dry_run_email));
+    $("#tg-calls").setAttribute("aria-checked", String(s.dry_run_calls));
+    $("#tg-medical").setAttribute("aria-checked", String(s.skip_medical));
+    $("#set-daily-cap").value = s.daily_email_cap;
+    $("#set-domain-cap").value = s.per_domain_email_cap;
+    $("#set-voice-mode").value = s.voice_mode;
+    $("#set-llm").value = s.llm_provider;
+    $("#set-stt").value = s.stt_provider;
+    $("#set-tts").value = s.tts_provider;
+  } catch (err) {
+    logEvent("settings load failed: " + err.message);
+  }
+}
+
+async function saveSettings() {
+  const payload = {
+    dry_run_email: $("#tg-email").getAttribute("aria-checked") === "true",
+    dry_run_calls: $("#tg-calls").getAttribute("aria-checked") === "true",
+    daily_email_cap: Number($("#set-daily-cap").value) || 40,
+    per_domain_email_cap: Number($("#set-domain-cap").value) || 2,
+    voice_mode: $("#set-voice-mode").value,
+    llm_provider: $("#set-llm").value,
+    stt_provider: $("#set-stt").value,
+    tts_provider: $("#set-tts").value,
+  };
+  try {
+    await api("/api/settings", { method: "POST", body: JSON.stringify(payload) });
+    $("#settings-status").textContent = "saved";
+    logEvent("settings saved");
+    await loadSettings();
+    setTimeout(() => { $("#settings-status").textContent = ""; }, 2500);
+  } catch (err) {
+    $("#settings-status").textContent = "failed: " + err.message;
+  }
+}
+
+function connectEvents() {
+  if (!window.EventSource) return;
+  const source = new EventSource("/api/events/stream");
+  source.onmessage = (event) => {
+    try {
+      const data = JSON.parse(event.data);
+      if (data.type === "hello") { logEvent("live feed connected"); return; }
+      if (data.type === "job.created") { logEvent(`job #${data.job.id} ${data.job.kind} queued`); loadJobs(); loadHealth(); }
+      else if (data.type === "job.started") { logEvent(`job #${data.job.id} ${data.job.kind} started`); loadJobs(); }
+      else if (data.type === "job.finished") { logEvent(`job #${data.job.id} ${data.job.kind} succeeded`); loadJobs(); loadHealth(); loadLeads(); loadSites(); }
+      else if (data.type === "preview.viewed") {
+        logEvent(`preview ${data.slug} opened${data.views > 1 ? ` (${data.views}x)` : ""}${data.follow_up_job ? ` - follow-up #${data.follow_up_job} queued` : ""}`);
+        loadSites();
+        if (data.follow_up_job) loadJobs();
+      }
+      else if (data.type === "job.retry") { logEvent(`job #${data.job.id} ${data.job.kind} will retry`); loadJobs(); }
+      else if (data.type === "job.failed") { logEvent(`job #${data.job.id} ${data.job.kind} failed: ${data.job.error || ""}`); loadJobs(); loadHealth(); }
+      else { logEvent(event.data); }
+    } catch (e) { logEvent(event.data); }
+  };
+  source.onerror = () => { $("#health-dot").className = "dot off"; };
+}
+
+function init() {
+  document.querySelectorAll(".tabs button").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".tabs button").forEach((other) => other.setAttribute("aria-selected", "false"));
+      btn.setAttribute("aria-selected", "true");
+      document.querySelectorAll(".pane").forEach((pane) => pane.classList.remove("show"));
+      $("#pane-" + btn.dataset.pane).classList.add("show");
+      if (btn.dataset.pane === "jobs") loadJobs();
+      if (btn.dataset.pane === "calls") loadCalls();
+      if (btn.dataset.pane === "sites") loadSites();
+    });
+  });
+
+  document.querySelectorAll(".examples button").forEach((btn) => {
+    btn.addEventListener("click", () => { $("#command").value = btn.textContent; });
+  });
+
+  $("#run-command").addEventListener("click", () => runCommand(true));
+  $("#preview-command").addEventListener("click", () => runCommand(false));
+  $("#refresh-leads").addEventListener("click", loadLeads);
+  $("#refresh-jobs").addEventListener("click", loadJobs);
+  $("#refresh-calls").addEventListener("click", loadCalls);
+  $("#refresh-sites").addEventListener("click", loadSites);
+  $("#filter-city").addEventListener("change", loadLeads);
+  $("#filter-category").addEventListener("change", loadLeads);
+
+  $("#start-call").addEventListener("click", startCall);
+  $("#hangup-call").addEventListener("click", hangup);
+  $("#send-turn").addEventListener("click", () => sendTurn($("#call-input").value));
+  $("#call-input").addEventListener("keydown", (event) => {
+    if (event.key === "Enter") sendTurn($("#call-input").value);
+  });
+  $("#mic-toggle").addEventListener("click", toggleMic);
+
+  ["#tg-email", "#tg-calls", "#tg-medical"].forEach((sel) => {
+    $(sel).addEventListener("click", (event) => toggle(event.currentTarget));
+  });
+  $("#save-settings").addEventListener("click", saveSettings);
+
+  loadHealth();
+  loadLeads();
+  loadJobs();
+  loadSettings();
+  connectEvents();
+  setInterval(loadHealth, 15000);
+}
+
+document.addEventListener("DOMContentLoaded", init);
+</script>
+</body>
+</html>

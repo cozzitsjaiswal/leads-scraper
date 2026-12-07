@@ -1,0 +1,40 @@
+{
+  "compatibility_date": "2025-01-01",
+  "name": "lead-gen-pipeline",
+  "main": "src/index.ts",
+  // Durable state: suppressions, delivery ledger, daily caps, runtime toggles and run logs.
+  // Create it once with `wrangler d1 create lead-gen-pipeline-state` and put the returned
+  // UUID in database_id below. The tables are created on first use.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "lead-gen-pipeline-state",
+      "database_id": "00000000-0000-0000-0000-000000000000"
+    }
+  ],
+  "vars": {
+    "FREEBUFF_CLIENT_ID": "",
+    "FREEBUFF_ISSUER": "",
+    "APP_ORIGIN": "http://localhost:8787",
+    "GOOGLE_SHEET_ID": "e80rOkGXV4Dq0XEU5jAaAkG7MgQsEqrsRZRSFFWI",
+    "APIFY_TOKEN": "",
+    "DRY_RUN": "false",
+    "KILL_SWITCH": "false",
+    "ENABLE_SCHEDULER": "false",
+    "ENABLE_LEAD_SCORING": "true",
+    "ENABLE_QUALITY_CHECKS": "true",
+    "ENABLE_REPLY_TRACKING": "true",
+    "MAX_SENDS_PER_RUN": "40",
+    "MAX_SENDS_PER_DAY": "40",
+    "APIFY_MAX_PLACES_PER_QUERY": "15",
+    "APIFY_MAX_QUERIES_PER_CITY": "8",
+    "APIFY_MAX_CITIES": "11",
+    "OPT_OUT_BASE_URL": "http://localhost:8787",
+    "ENABLE_TEST_ENDPOINTS": "false",
+    "ALLOW_MEMORY_STATE": "false"
+  },
+  "triggers": {
+    // 06:00 IST daily; the scheduled handler runs the same pipeline as POST /api/pipeline/run.
+    "crons": ["30 0 * * *"]
+  }
+}

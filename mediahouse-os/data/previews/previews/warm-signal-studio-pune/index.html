@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Warm Signal Studio - Pune</title>
+<meta name="description" content="Warm Signal Studio serves customers in Pune with honest work and fair pricing. Talk to us directly on WhatsApp.">
+<style>
+:root{--accent:#0f766e;--ink:#0b1220;--muted:#5b6577;--line:#e6e9f0;--bg:#ffffff;--soft:#f6f8fb}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
+a{color:inherit;text-decoration:none}
+.wrap{width:min(1120px,92vw);margin:0 auto}
+header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0}
+.brand{font-weight:800;font-size:1.1rem;letter-spacing:-.01em}
+.nav-links{display:flex;gap:22px;font-size:.94rem;color:var(--muted)}
+.lang{display:flex;gap:6px}
+.lang button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 11px;font-size:.8rem;cursor:pointer;color:var(--muted)}
+.lang button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.hero{padding:76px 0 60px;background:linear-gradient(180deg,var(--soft),#fff)}
+.badge{display:inline-block;background:#e7f5f2;color:var(--accent);font-size:.78rem;font-weight:700;padding:6px 12px;border-radius:999px;margin-bottom:18px}
+h1{font-size:clamp(2rem,5vw,3.3rem);line-height:1.1;letter-spacing:-.02em;max-width:20ch}
+.lede{color:var(--muted);font-size:1.08rem;margin-top:16px;max-width:52ch}
+.hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.btn{display:inline-flex;align-items:center;gap:9px;padding:13px 22px;border-radius:12px;font-weight:650;font-size:.97rem;border:1px solid transparent;transition:transform .12s}
+.btn:hover{transform:translateY(-1px)}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-ghost{background:#fff;border-color:var(--line);color:var(--ink)}
+section{padding:64px 0;border-top:1px solid var(--line)}
+h2{font-size:1.55rem;letter-spacing:-.01em;margin-bottom:8px}
+.sub{color:var(--muted);margin-bottom:30px}
+.grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.card{border:1px solid var(--line);border-radius:16px;padding:22px;background:#fff;transition:box-shadow .15s}
+.card:hover{box-shadow:0 10px 30px rgba(15,23,42,.07)}
+.card h3{font-size:1.02rem;margin-bottom:6px}
+.card p{color:var(--muted);font-size:.92rem}
+.about{display:grid;gap:32px;grid-template-columns:1.15fr .85fr;align-items:start}
+@media(max-width:760px){.about{grid-template-columns:1fr}}
+.panel{background:var(--soft);border-radius:18px;padding:26px;border:1px solid var(--line)}
+.field{display:block;margin-bottom:12px}
+.field span{display:block;font-size:.82rem;color:var(--muted);margin-bottom:5px}
+.field input,.field textarea{width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:.94rem;background:#fff}
+.field textarea{min-height:88px;resize:vertical}
+footer{padding:34px 0;border-top:1px solid var(--line);color:var(--muted);font-size:.87rem;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
+.fab{position:fixed;right:18px;bottom:18px;z-index:30;background:#25d366;color:#fff;border-radius:999px;padding:14px 20px;font-weight:700;box-shadow:0 12px 28px rgba(37,211,102,.36);display:flex;align-items:center;gap:8px}
+@media(max-width:760px){.nav-links{display:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap nav">
+  <div class="brand">Warm Signal Studio</div>
+  <nav class="nav-links">
+    <a href="#services" data-i18n="nav_services">सेवा</a>
+    <a href="#about" data-i18n="nav_about">आमच्याबद्दल</a>
+    <a href="#contact" data-i18n="nav_contact">संपर्क</a>
+  </nav>
+  <div class="lang" role="group" aria-label="Language">
+    <button type="button" data-lang="en" aria-pressed="false">EN</button>
+    <button type="button" data-lang="hi" aria-pressed="false">हिं</button>
+    <button type="button" data-lang="mr" aria-pressed="true">मरा</button>
+  </div>
+</div></header>
+
+<div class="hero"><div class="wrap">
+  <span class="badge" data-i18n="hero_badge">बुकिंग सुरू</span>
+  <h1 id="tagline">घरासारखे वाटणारे इंटीरियर</h1>
+  <p class="lede">Warm Signal Studio &middot; Pune &mdash; Warm Signal Studio serves customers in Pune with honest work and fair pricing. Talk to us directly on WhatsApp.</p>
+  <div class="hero-actions">
+    <a class="btn btn-primary" href="https://wa.me/919822099999" target="_blank" rel="noopener" data-i18n="cta">WhatsApp वर बुक करा</a>
+    <a class="btn btn-ghost" href="tel:9822099999">9822099999</a>
+  </div>
+</div></div>
+
+<section id="services"><div class="wrap">
+  <h2 data-i18n="services_title">आम्ही काय करतो</h2>
+  <p class="sub" data-i18n="hours">सोम-शनि, सकाळी 10 - रात्री 8</p>
+  <div class="grid" id="service-grid"><article class="card"><h3>Modular Kitchens</h3><p>मॉड्युलर किचन</p></article><article class="card"><h3>Living Room Design</h3><p>लिव्हिंग रूम डिझाइन</p></article><article class="card"><h3>Wardrobes &amp; Storage</h3><p>वॉर्डरोब आणि स्टोरेज</p></article><article class="card"><h3>False Ceiling</h3><p>फॉल्स सीलिंग</p></article></div>
+</div></section>
+
+<section id="about"><div class="wrap about">
+  <div>
+    <h2 data-i18n="about_title">आमच्याबद्दल</h2>
+    <p class="sub">Warm Signal Studio serves customers in Pune with honest work and fair pricing. Talk to us directly on WhatsApp.</p>
+    <p class="sub"></p>
+  </div>
+  <div class="panel">
+    <h3 style="margin-bottom:14px" data-i18n="contact_title">भेटा किंवा कॉल करा</h3>
+    <p class="sub" style="margin-bottom:6px">9822099999</p>
+    <p class="sub">warm@warmsignal.in</p>
+  </div>
+</div></section>
+
+<section id="contact"><div class="wrap">
+  <h2 data-i18n="contact_title">भेटा किंवा कॉल करा</h2>
+  <p class="sub" data-i18n="hours">सोम-शनि, सकाळी 10 - रात्री 8</p>
+  <form class="panel" id="book" style="max-width:560px">
+    <label class="field"><span data-i18n="form_name">तुमचे नाव</span><input name="name" required></label>
+    <label class="field"><span data-i18n="form_phone">फोन नंबर</span><input name="phone" inputmode="tel" required></label>
+    <label class="field"><span data-i18n="form_message">तुम्हाला काय हवे आहे?</span><textarea name="message"></textarea></label>
+    <button class="btn btn-primary" type="submit" style="width:100%;justify-content:center" data-i18n="form_send">WhatsApp वर पाठवा</button>
+  </form>
+</div></section>
+
+<footer><div class="wrap" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px">
+  <span>&copy; <span id="yr"></span> Warm Signal Studio. <span data-i18n="footer">सर्व हक्क राखीव.</span></span>
+  <span>Pune</span>
+</div></footer>
+
+<a class="fab" href="https://wa.me/919822099999" target="_blank" rel="noopener">WhatsApp</a>
+
+<script>
+const WA="919822099999";
+const TAGLINES={"en": "घरासारखे वाटणारे इंटीरियर", "hi": "घरासारखे वाटणारे इंटीरियर", "mr": "घरासारखे वाटणारे इंटीरियर"};
+const SERVICES=[{"en": "Modular Kitchens", "hi": "मॉड्यूलर किचन", "mr": "मॉड्युलर किचन"}, {"en": "Living Room Design", "hi": "लिविंग रूम डिज़ाइन", "mr": "लिव्हिंग रूम डिझाइन"}, {"en": "Wardrobes & Storage", "hi": "वार्डरोब और स्टोरेज", "mr": "वॉर्डरोब आणि स्टोरेज"}, {"en": "False Ceiling", "hi": "फॉल्स सीलिंग", "mr": "फॉल्स सीलिंग"}];
+const T={"en": {"nav_services": "Services", "nav_about": "About", "nav_contact": "Contact", "cta": "Book on WhatsApp", "hero_badge": "Now taking bookings", "services_title": "What we do", "about_title": "About us", "contact_title": "Visit or call us", "form_name": "Your name", "form_phone": "Phone number", "form_message": "What do you need?", "form_send": "Send on WhatsApp", "footer": "All rights reserved.", "hours": "Open Mon-Sat, 10am - 8pm"}, "hi": {"nav_services": "सेवाएं", "nav_about": "हमारे बारे में", "nav_contact": "संपर्क", "cta": "WhatsApp पर बुक करें", "hero_badge": "बुकिंग शुरू", "services_title": "हम क्या करते हैं", "about_title": "हमारे बारे में", "contact_title": "मिलें या कॉल करें", "form_name": "आपका नाम", "form_phone": "फ़ोन नंबर", "form_message": "आपको क्या चाहिए?", "form_send": "WhatsApp पर भेजें", "footer": "सर्वाधिकार सुरक्षित।", "hours": "सोम-शनि, सुबह 10 - रात 8"}, "mr": {"nav_services": "सेवा", "nav_about": "आमच्याबद्दल", "nav_contact": "संपर्क", "cta": "WhatsApp वर बुक करा", "hero_badge": "बुकिंग सुरू", "services_title": "आम्ही काय करतो", "about_title": "आमच्याबद्दल", "contact_title": "भेटा किंवा कॉल करा", "form_name": "तुमचे नाव", "form_phone": "फोन नंबर", "form_message": "तुम्हाला काय हवे आहे?", "form_send": "WhatsApp वर पाठवा", "footer": "सर्व हक्क राखीव.", "hours": "सोम-शनि, सकाळी 10 - रात्री 8"}};
+function apply(lang){
+  document.documentElement.lang=lang;
+  document.querySelectorAll('[data-i18n]').forEach(el=>{
+    const key=el.getAttribute('data-i18n');
+    if(T[lang]&&T[lang][key])el.textContent=T[lang][key];
+  });
+  document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===lang)));
+  if(TAGLINES[lang])document.getElementById('tagline').textContent=TAGLINES[lang];
+  const grid=document.getElementById('service-grid');
+  grid.innerHTML=SERVICES.map(s=>`<article class="card"><h3>${s[lang]||s.en}</h3></article>`).join('');
+  try{localStorage.setItem('lang',lang)}catch(e){}
+}
+document.querySelectorAll('.lang button').forEach(b=>b.addEventListener('click',()=>apply(b.dataset.lang)));
+document.getElementById('book').addEventListener('submit',ev=>{
+  ev.preventDefault();
+  const f=new FormData(ev.target);
+  const text=`${T[document.documentElement.lang].form_name}: ${f.get('name')}%0A${T[document.documentElement.lang].form_phone}: ${f.get('phone')}%0A${T[document.documentElement.lang].form_message}: ${f.get('message')||'-'}`;
+  window.open(`https://wa.me/${WA}?text=${text}`,'_blank');
+});
+document.getElementById('yr').textContent=new Date().getFullYear();
+try{const saved=localStorage.getItem('lang');if(saved&&T[saved])apply(saved);}catch(e){}
+</script>
+</body>
+</html>
